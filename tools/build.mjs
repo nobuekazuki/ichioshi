@@ -77,6 +77,7 @@ ${photos.length && HAS_URL ? `<meta property="og:image" content="${SITE}/${esc(p
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&display=swap">
 <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../../vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="../../css/style.css">
 <script type="application/ld+json">${JSON.stringify(ld(s)).replace(/</g, "\\u003c")}</script>
 </head>
@@ -104,9 +105,12 @@ ${hero}
 </main>
 <footer class="foot"><p class="foot-brand">一押しの店</p>
 <nav class="foot-nav"><a href="../../">トップ</a><a href="../../legal.html#privacy">プライバシーポリシー</a><a href="../../legal.html#disclaimer">免責事項</a><a href="../../legal.html#contact">お問い合わせ</a></nav>
-<p class="foot-map">地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>を色調加工して表示</p></footer>
+<p class="foot-map">地図：<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMapの協力者</a></p></footer>
 <script src="../../vendor/leaflet/leaflet.js"></script>
-<script>{const e=document.getElementById("mm"),ll=[+e.dataset.lat,+e.dataset.lng],m=L.map(e,{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(ll,16);m.attributionControl.setPrefix(false);L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（色調を加工）',maxNativeZoom:18,maxZoom:18}).addTo(m);L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="pin"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(m);}</script>
+<script src="../../vendor/maplibre/maplibre-gl.js"></script>
+<script src="../../vendor/maplibre/leaflet-maplibre-gl.js"></script>
+<script src="../../js/basemap.js"></script>
+<script>{const e=document.getElementById("mm"),ll=[+e.dataset.lat,+e.dataset.lng],m=L.map(e,{scrollWheelZoom:false,dragging:!L.Browser.mobile}).setView(ll,16);m.attributionControl.setPrefix(false);addBaseMap(m);L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="pin"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(m);}</script>
 </body>
 </html>
 `;

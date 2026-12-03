@@ -31,7 +31,6 @@ svg{stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-l
 .map-wrap{position:relative;height:62svh;min-height:380px;max-height:720px;background:var(--ivory-2);border-bottom:1px solid var(--line)}
 #map{position:absolute;inset:0;background:#efe9dc}
 .leaflet-container{font-family:var(--sans)}
-.leaflet-tile-pane{filter:grayscale(1) sepia(.22) brightness(1.03) contrast(.92)}
 .leaflet-control-attribution{background:rgba(245,240,228,.88)!important;font-size:11px;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--green)}
 .leaflet-control-zoom{border:0!important;box-shadow:0 1px 4px rgba(0,0,0,.18)!important}
@@ -125,8 +124,7 @@ svg{stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-l
 .info dt{color:var(--mute);font-size:13px;padding-top:14px}
 .info dd a{color:var(--green);text-decoration-color:var(--gold);overflow-wrap:anywhere}
 .minimap{height:200px;margin:20px 0 6px;border:1px solid var(--line)}
-.minimap .leaflet-tile-pane{filter:grayscale(1) sepia(.22) brightness(1.03) contrast(.92)}
-.pin{width:18px;height:18px;border-radius:50%;background:var(--gold-2);border:3px solid var(--green)}
+.minimap .pin{width:18px;height:18px;border-radius:50%;background:var(--gold-2);border:3px solid var(--green)}
 .share{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .share a,.share button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:transparent;text-decoration:none;font-size:13px;cursor:pointer;display:flex;align-items:center}
 .d-meta{margin:14px 0 0;font-size:12px;color:var(--mute)}

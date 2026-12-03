@@ -31,11 +31,9 @@
   }
 
   /* ---------- map ---------- */
-  var TILE = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
-  var ATTR = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（色調を加工）';
   var map = L.map("map", { zoomControl: true, attributionControl: true, maxZoom: 19, minZoom: 11, tap: true });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-  L.tileLayer(TILE, { attribution: ATTR, maxNativeZoom: 18, maxZoom: 19, detectRetina: false }).addTo(map);
+  addBaseMap(map);
 
   var mainShops = shops.filter(function (s) { return s.area === MAIN; });
   var st = A[MAIN].station;
@@ -262,7 +260,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeShop(); });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
-  function route() { var id = decodeURIComponent(location.hash.slice(1)); if (byId[id]) openShop(id, true); else closeShop(true); }
+  function route() { if (route.busy) return; route.busy = true; setTimeout(function () { route.busy = false; }, 0); var id = decodeURIComponent(location.hash.slice(1)); if (byId[id]) openShop(id, true); else closeShop(true); }
 
   function row(label, val) { return val ? "<dt>" + label + "</dt><dd>" + val + "</dd>" : ""; }
   function link(u, text) { u = safeUrl(u); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(text || u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a>" : ""; }
@@ -306,11 +304,13 @@
     $("detail").innerHTML = html;
     $("btnShare").addEventListener("click", function () { share(url, text); });
     if (mini) { mini.remove(); mini = null; }
+    var token = renderDetail.n = (renderDetail.n || 0) + 1;
     setTimeout(function () {
-      if (!$("minimap")) return;
+      if (token !== renderDetail.n || !$("minimap")) return;
+      if (mini) { mini.remove(); mini = null; }
       mini = L.map("minimap", { zoomControl: false, attributionControl: true, dragging: !L.Browser.mobile, scrollWheelZoom: false, tap: false }).setView([s.lat, s.lng], 16);
       mini.attributionControl.setPrefix(false);
-      L.tileLayer(TILE, { attribution: ATTR, maxNativeZoom: 18, maxZoom: 18 }).addTo(mini);
+      addBaseMap(mini);
       L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "", html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false }).addTo(mini);
     }, 30);
   }

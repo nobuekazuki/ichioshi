@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>店舗データ編集 ｜ 一押しの店</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="css/style.css">
 <style>
 .adm{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
@@ -87,6 +88,9 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 </main>
 <script src="data/shops.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
+<script src="js/basemap.js"></script>
 <script>
 {
   const KEY = "ichioshi:draft";
@@ -102,7 +106,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
   $("#area").innerHTML = Object.entries(data.AREAS).map(([k, a]) => `<option value="${k}">${a.name}${a.mainMap ? "（メイン地図）" : ""}</option>`).join("");
 
   const map = L.map("amap").setView([34.7586, 135.4972], 14);
-  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", { attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>', maxNativeZoom: 18, maxZoom: 19 }).addTo(map);
+  addBaseMap(map);
   const pin = L.marker([34.7586, 135.4972], { draggable: true }).addTo(map);
   const setLL = (lat, lng, geo) => { form.lat.value = (+lat).toFixed(6); form.lng.value = (+lng).toFixed(6); if (geo) form.geo.value = geo; pin.setLatLng([lat, lng]); };
   map.on("click", (e) => setLL(e.latlng.lat, e.latlng.lng, "手動"));

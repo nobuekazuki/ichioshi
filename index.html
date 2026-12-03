@@ -15,9 +15,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23123128'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23c2a36b' font-family='serif'%3E一%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cyberjapandata.gsi.go.jp">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="css/style.css">
 <!--JSONLD-->
 </head>
@@ -76,7 +77,7 @@
     <a href="legal.html#disclaimer">免責事項</a>
     <a href="legal.html#contact">お問い合わせ</a>
   </nav>
-  <p class="foot-map">地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>を色調加工して表示</p>
+  <p class="foot-map">地図：<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMapの協力者</a></p>
 </footer>
 
 <!-- 店舗詳細 -->
@@ -94,6 +95,9 @@
 
 <script src="data/shops.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
+<script src="js/basemap.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
