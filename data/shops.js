@@ -1,5 +1,5 @@
 /*
- * 一押しの店 — 店舗データ（このファイルだけで地図・一覧・詳細ページが更新されます）
+ * ひいきの店 — 店舗データ（このファイルだけで地図・一覧・詳細ページが更新されます）
  *
  * ■ 追加・編集のしかた
  *   1) admin.html をブラウザで開き、フォームで編集 →「shops.js を書き出す」でこのファイルを置き換える
@@ -24,8 +24,8 @@
 
 window.ICHIOSHI = {
   site: {
-    name: "一押しの店",
-    tagline: "本当においしい店だけを。",
+    name: "ひいきの店",
+    tagline: "また行きたくなる店を。",
     url: "https://nobuekazuki.github.io/ichioshi", // ← 独自ドメインに移したら書き換え（SEO・共有URLに使用）
     contactEmail: "",           // ← お問い合わせ用メールアドレス（空なら非表示）
     contactFormUrl: ""          // ← Googleフォーム等のURL（任意）
@@ -43,7 +43,7 @@ window.ICHIOSHI = {
   AREAS: {
     esaka: { name: "江坂", pref: "大阪府吹田市", mainMap: true,
              station: { name: "江坂駅", lat: 34.75864, lng: 135.49722 } },
-    other: { name: "その他の一押しの店", mainMap: false }
+    other: { name: "その他のひいきの店", mainMap: false }
   },
 
   shops: [
@@ -142,7 +142,7 @@ window.ICHIOSHI = {
       recommend: "", photos: [], checked: "2026-12-02", memo: "読みは「とよまる」。"
     },
 
-    /* ───────── その他の一押しの店 ───────── */
+    /* ───────── その他のひいきの店 ───────── */
     {
       id: "torisho-ishii", name: "鳥匠 いし井", officialName: "鳥匠 いし井",
       genre: "jp", genreDetail: "焼鳥", area: "other",

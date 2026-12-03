@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>店舗データ編集 ｜ 一押しの店</title>
+<title>店舗データ編集 ｜ ひいきの店</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="css/style.css">
@@ -37,7 +37,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">一</span><span class="brand-name">一押しの店</span></a><span class="area-name">編集</span></header>
+<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">ひ</span><span class="brand-name">ひいきの店</span></a><span class="area-name">編集</span></header>
 <main class="adm">
   <h1>店舗データの編集</h1>
   <p class="lead">ここでの変更はこの端末のブラウザに一時保存されます。最後に「shops.js を書き出す」で保存したファイルを <code>data/shops.js</code> と置き換えて公開すると、地図・一覧・詳細ページに反映されます。</p>
@@ -171,7 +171,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
     } catch (e) { msg("取得できませんでした。地図をタップして位置を指定してください。"); }
   });
   function text() {
-    return "/* 一押しの店 — 店舗データ（admin.html で " + new Date().toLocaleString("ja-JP") + " に書き出し）\n * 項目の説明は README.md を参照。 */\n\nwindow.ICHIOSHI = " + JSON.stringify(data, null, 2) + ";\n";
+    return "/* ひいきの店 — 店舗データ（admin.html で " + new Date().toLocaleString("ja-JP") + " に書き出し）\n * 項目の説明は README.md を参照。 */\n\nwindow.ICHIOSHI = " + JSON.stringify(data, null, 2) + ";\n";
   }
   $("#export").addEventListener("click", () => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text()], { type: "text/javascript" })); a.download = "shops.js"; a.click();

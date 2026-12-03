@@ -1,4 +1,4 @@
-/* 一押しの店 — トップページ（地図・一覧・詳細） */
+/* ひいきの店 — トップページ（地図・一覧・詳細） */
 (function () {
   "use strict";
   var D = window.ICHIOSHI;
@@ -206,7 +206,7 @@
     var f = flagOf(s);
     return '<li class="card" data-id="' + esc(s.id) + '">' +
       '<a class="card-main" href="#' + esc(s.id) + '" data-open="' + esc(s.id) + '">' +
-      '<span class="flag' + (f ? "" : " none") + '" aria-hidden="true">' + (f ? esc(f) : "一") + "</span>" +
+      '<span class="flag' + (f ? "" : " none") + '" aria-hidden="true">' + (f ? esc(f) : "ひ") + "</span>" +
       '<span class="t"><span class="n">' + esc(s.name) + '</span><span class="s">' + esc(s.genreDetail || genreOf(s)) + "</span>" +
       (s.area !== MAIN ? '<span class="s">' + esc(city(s.address)) + "</span>" : "") +
       "</span></a>" +
@@ -245,14 +245,14 @@
     var sh = $("sheet"); sh.hidden = false; document.body.style.overflow = "hidden";
     sh.querySelector(".sheet-panel").scrollTop = 0; sh.querySelector(".sheet-panel").focus({ preventScroll: true });
     if (!fromHash && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-    document.title = s.name + "（" + (genreOf(s) || "飲食店") + "）｜一押しの店";
+    document.title = s.name + "（" + (genreOf(s) || "飲食店") + "）｜ひいきの店";
   }
   function closeShop(fromHash) {
     var sh = $("sheet"); if (sh.hidden) return;
     sh.hidden = true; document.body.style.overflow = "";
     if (mini) { mini.remove(); mini = null; }
     current = null; labels.forEach(function (l) { l.el.classList.remove("sel"); }); layout();
-    document.title = "一押しの店 ｜ 江坂の、本当においしい店だけ";
+    document.title = "ひいきの店 ｜ 江坂で通いたいお店";
     if (!fromHash && location.hash) history.pushState(null, "", location.pathname + location.search);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
@@ -270,7 +270,7 @@
       ? '<div class="gallery" aria-label="料理写真">' + photos.map(function (p) { return '<figure><img src="' + esc(p.src) + '" alt="' + esc(p.alt || s.name + "の料理") + '" loading="lazy" decoding="async">' + (p.credit ? "<figcaption>" + esc(p.credit) + "</figcaption>" : "") + "</figure>"; }).join("") + "</div>"
       : '<div class="hero" aria-hidden="true"><div class="hero-in">' + (f ? '<span class="hf">' + esc(f) + "</span>" : "") + '<span class="hn">' + esc(s.name) + "</span></div></div>";
     var sns = (s.sns || []).map(function (x) { return link(x.url, x.label); }).filter(Boolean).join("　");
-    var url = shareUrl(s), text = s.name + "（" + (genreOf(s) || "飲食店") + "）｜一押しの店";
+    var url = shareUrl(s), text = s.name + "（" + (genreOf(s) || "飲食店") + "）｜ひいきの店";
     var tel = s.tel ? '<a href="tel:' + esc(s.tel.replace(/[^\d+]/g, "")) + '">' + esc(s.tel) + "</a>" : "";
     var html = hero + '<div class="d-body">' +
       '<div class="d-genre">' + (f ? '<span aria-hidden="true">' + esc(f) + "</span>" : "") + "<span>" + esc(s.genreDetail || genreOf(s)) + "</span></div>" +

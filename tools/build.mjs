@@ -1,4 +1,4 @@
-// 一押しの店 — 公開用ビルド
+// ひいきの店 — 公開用ビルド
 // 使い方: node tools/build.mjs  →  dist/ に公開用ファイル一式を出力
 //  - 店舗ごとの静的ページ（/shops/<id>/）を生成（検索エンジン・SNS共有用）
 //  - トップページに構造化データと、JavaScriptなしでも読める店舗リンクを埋め込む
@@ -53,8 +53,8 @@ const link = (u, t) => (isUrl(u) ? `<a href="${esc(u)}" target="_blank" rel="noo
 
 for (const s of pub) {
   const g = G[s.genre];
-  const title = `${s.name}（${g ? g.label : "飲食店"}・${A[s.area].name === "その他の一押しの店" ? s.address.replace(/^(大阪府|兵庫県|京都府)/, "").replace(/[0-9０-９].*$/, "") : A[s.area].name}）｜一押しの店`;
-  const desc = `${s.name}${s.officialName && s.officialName !== s.name ? `（${s.officialName}）` : ""}。${s.address}。${s.genreDetail || (g ? g.label : "")}。一押しの店が厳選して紹介します。`;
+  const title = `${s.name}（${g ? g.label : "飲食店"}・${A[s.area].name === "その他のひいきの店" ? s.address.replace(/^(大阪府|兵庫県|京都府)/, "").replace(/[0-9０-９].*$/, "") : A[s.area].name}）｜ひいきの店`;
+  const desc = `${s.name}${s.officialName && s.officialName !== s.name ? `（${s.officialName}）` : ""}。${s.address}。${s.genreDetail || (g ? g.label : "")}。ひいきの店で紹介しています。`;
   const photos = (s.photos || []).filter((p) => p && p.src);
   const hero = photos.length
     ? `<div class="gallery">${photos.map((p) => `<figure><img src="../../${esc(p.src)}" alt="${esc(p.alt || s.name)}" loading="lazy">${p.credit ? `<figcaption>${esc(p.credit)}</figcaption>` : ""}</figure>`).join("")}</div>`
@@ -69,7 +69,7 @@ for (const s of pub) {
 <meta name="theme-color" content="#123128">
 ${HAS_URL ? `<link rel="canonical" href="${SITE}/shops/${s.id}/">\n<meta property="og:url" content="${SITE}/shops/${s.id}/">` : ""}
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="一押しの店">
+<meta property="og:site_name" content="ひいきの店">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 ${photos.length && HAS_URL ? `<meta property="og:image" content="${SITE}/${esc(photos[0].src)}">` : ""}
@@ -82,7 +82,7 @@ ${photos.length && HAS_URL ? `<meta property="og:image" content="${SITE}/${esc(p
 <script type="application/ld+json">${JSON.stringify(ld(s)).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
-<header class="top"><a class="brand" href="../../"><span class="mark" aria-hidden="true">一</span><span class="brand-name">一押しの店</span></a><span class="area-name">${esc(A[s.area].mainMap ? A[s.area].name : "")}</span></header>
+<header class="top"><a class="brand" href="../../"><span class="mark" aria-hidden="true">ひ</span><span class="brand-name">ひいきの店</span></a><span class="area-name">${esc(A[s.area].mainMap ? A[s.area].name : "")}</span></header>
 ${hero}
 <main class="page">
   <p class="crumb"><a href="../../">トップ</a> ／ ${esc(A[s.area].name)}</p>
@@ -103,7 +103,7 @@ ${hero}
   <div class="minimap" id="mm" data-lat="${s.lat}" data-lng="${s.lng}" role="img" aria-label="${esc(s.name)}の位置"></div>
   <p class="d-meta">${s.checked ? `情報確認日：${esc(s.checked)}。` : ""}最新の営業情報は店舗にご確認ください。当サイトは店舗の公式サイトではありません。</p>
 </main>
-<footer class="foot"><p class="foot-brand">一押しの店</p>
+<footer class="foot"><p class="foot-brand">ひいきの店</p>
 <nav class="foot-nav"><a href="../../">トップ</a><a href="../../legal.html#privacy">プライバシーポリシー</a><a href="../../legal.html#disclaimer">免責事項</a><a href="../../legal.html#contact">お問い合わせ</a></nav>
 <p class="foot-map">地図：<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMapの協力者</a></p></footer>
 <script src="../../vendor/leaflet/leaflet.js"></script>
@@ -122,7 +122,7 @@ ${hero}
 // ---- index.html
 let index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const itemList = {
-  "@context": "https://schema.org", "@type": "ItemList", name: "一押しの店",
+  "@context": "https://schema.org", "@type": "ItemList", name: "ひいきの店",
   itemListElement: pub.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: HAS_URL ? `${SITE}/shops/${s.id}/` : `shops/${s.id}/` }))
 };
 index = index.replace("<!--JSONLD-->", `<script type="application/ld+json">${JSON.stringify(itemList).replace(/</g, "\\u003c")}</script>`);
