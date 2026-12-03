@@ -31,7 +31,13 @@
       var gl = L.maplibreGL({ style: STYLE, attribution: ATTR_OFM, interactive: false }).addTo(map);
       var m = gl.getMaplibreMap();
       if (m) {
-        if (m.isStyleLoaded()) japanese(m); else m.once("style.load", function () { japanese(m); });
+        var done = false;
+        var apply = function () {
+          var st = m.getStyle && m.getStyle();
+          if (done || !st || !st.layers || !st.layers.length) return;
+          done = true; japanese(m);
+        };
+        m.on("styledata", apply); m.on("load", apply); apply();
       }
       return gl;
     }
