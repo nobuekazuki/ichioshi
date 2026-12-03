@@ -1,0 +1,152 @@
+/*
+ VOICE   : 静かで格調高い。説明は最小限、店名と場所が主役
+ IDEA    : 老舗の品書きと、金箔押しの名札を貼った街の地図
+ PICTURE : 江坂の実地図に、深緑の札（国旗＋店名）が常に浮かぶ
+ COLOUR  : 深緑 #123128 / アイボリー #f5f0e4 / 墨 #141414 / 古金 #b08d57
+ TYPE    : 見出し Shippori Mincho、本文はOS標準の和文ゴシック（高速）
+*/
+:root{
+  --green:#123128; --green-2:#1d4437; --ivory:#f5f0e4; --ivory-2:#ece4d2;
+  --ink:#141414; --mute:#5e5a50; --gold:#b08d57; --gold-2:#c9a96e; --line:#d8ccb2;
+  --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --top:56px;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+svg{stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:1000;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;background:var(--green);color:var(--ivory);border-bottom:1px solid #0b211b}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.mark{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold-2);font:600 17px/1 var(--serif)}
+.brand-name{font:600 20px/1 var(--serif);letter-spacing:.12em}
+.area-name{font:500 14px/1 var(--serif);color:var(--gold-2);letter-spacing:.3em;padding-left:.3em}
+
+/* map */
+.map-wrap{position:relative;height:62svh;min-height:380px;max-height:720px;background:var(--ivory-2);border-bottom:1px solid var(--line)}
+#map{position:absolute;inset:0;background:#efe9dc}
+.leaflet-container{font-family:var(--sans)}
+.leaflet-tile-pane{filter:grayscale(1) sepia(.22) brightness(1.03) contrast(.92)}
+.leaflet-control-attribution{background:rgba(245,240,228,.88)!important;font-size:11px;color:var(--mute)}
+.leaflet-control-attribution a{color:var(--green)}
+.leaflet-control-zoom{border:0!important;box-shadow:0 1px 4px rgba(0,0,0,.18)!important}
+.leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:38px!important;color:var(--green)!important;background:var(--ivory)!important;font-size:20px!important}
+.map-ctrl{position:absolute;right:10px;bottom:34px;z-index:800;display:flex;flex-direction:column;gap:8px}
+.mbtn{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ivory);color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,.22);cursor:pointer}
+.mbtn svg{width:22px;height:22px}
+.mbtn.on{background:var(--green);color:var(--gold-2)}
+
+/* labels (吹き出し) */
+.lbl-layer{position:absolute;inset:0;z-index:650;pointer-events:none;overflow:hidden}
+.lbl-layer.hide{visibility:hidden}
+.lbl-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lbl-lines line{stroke:var(--green);stroke-width:1.4}
+.lbl-lines circle{fill:var(--gold-2);stroke:var(--green);stroke-width:2.2}
+.lbl-lines circle.sel{fill:var(--ivory);stroke:var(--gold);r:7}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;background:var(--green);color:var(--ivory);border:1px solid var(--gold);border-radius:3px;font:600 13.5px/1.2 var(--serif);letter-spacing:.04em;box-shadow:0 2px 6px rgba(10,30,24,.28);transition:background .15s,color .15s;user-select:none;-webkit-user-select:none}
+.lbl .f{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:14px;line-height:1}
+.lbl.sel,.lbl:hover{background:var(--gold);color:var(--ink);border-color:var(--green);z-index:2}
+.lbl.station{background:var(--ink);border-color:var(--ink);color:var(--ivory);font:500 11.5px/1.2 var(--sans);padding:3px 7px;letter-spacing:.08em;cursor:default;box-shadow:none}
+.you{width:16px;height:16px;border-radius:50%;background:#2f6fde;border:3px solid #fff;box-shadow:0 0 0 2px rgba(47,111,222,.35)}
+
+/* finder */
+.finder{position:sticky;top:calc(var(--top) + env(safe-area-inset-top));z-index:900;background:var(--ivory);padding:12px max(16px,env(safe-area-inset-left)) 10px;border-bottom:1px solid var(--line)}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#fffdf8;border:1px solid var(--line);border-radius:4px}
+.search svg{width:18px;height:18px;color:var(--mute);flex:none}
+.search input{flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:transparent;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--ivory)}
+
+/* lists */
+.list-sec{padding:22px max(16px,env(safe-area-inset-left)) 6px}
+.sec-title{margin:0 0 10px;font:600 22px/1.3 var(--serif);letter-spacing:.12em;display:flex;align-items:center;gap:12px}
+.sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.cards{list-style:none;margin:0;padding:0}
+.card{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.card-main{flex:1;display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;text-decoration:none;cursor:pointer}
+.card .flag{width:42px;height:42px;flex:none;display:grid;place-items:center;font-size:22px;background:var(--green);border:1px solid var(--gold);border-radius:2px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.card .flag.none{color:var(--gold-2);font:600 15px/1 var(--serif)}
+.card .t{display:flex;flex-direction:column;gap:2px}
+.card .n{font:600 17px/1.35 var(--serif);letter-spacing:.03em}
+.card .s{font-size:13px;color:var(--mute);line-height:1.45}
+.card.hl .n{color:var(--green);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.fav{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.fav svg{width:22px;height:22px}
+.fav[aria-pressed=true]{color:var(--gold)}
+.fav[aria-pressed=true] svg{fill:var(--gold)}
+.empty{text-align:center;color:var(--mute);padding:24px 16px}
+.list-sec[hidden]{display:none}
+
+/* footer */
+.foot{margin-top:40px;padding:32px max(16px,env(safe-area-inset-left)) calc(32px + env(safe-area-inset-bottom));background:var(--green);color:#d9d2c1;font-size:13px}
+.foot-brand{margin:0 0 10px;font:600 18px/1 var(--serif);color:var(--gold-2);letter-spacing:.14em}
+.foot-note{margin:0 0 16px;max-width:60em;line-height:1.75}
+.foot-nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:12px}
+.foot-nav a{color:var(--ivory);text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}
+.foot-nav a:hover{border-color:var(--gold)}
+.foot-map{margin:0;color:#a9a08b}
+.foot-map a{color:#d9d2c1}
+
+/* detail sheet */
+.sheet{position:fixed;inset:0;z-index:2000}
+.sheet-bg{position:absolute;inset:0;background:rgba(10,20,16,.45)}
+.sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--ivory);border-top:2px solid var(--gold);border-radius:12px 12px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation:up .28s ease-out;outline:none}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-close{position:sticky;top:8px;margin:8px 8px -52px auto;width:44px;height:44px;border:0;border-radius:50%;background:rgba(245,240,228,.92);display:grid;place-items:center;cursor:pointer;z-index:3}
+.sheet-close svg{width:22px;height:22px}
+.hero{height:200px;display:grid;place-items:center;background:var(--green);color:var(--ivory);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,169,110,.7)}
+.hero .hf{font-size:42px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.hero .hn{font:600 26px/1.3 var(--serif);letter-spacing:.12em;margin-top:6px;text-align:center;padding:0 24px}
+.hero-in{display:flex;flex-direction:column;align-items:center;position:relative}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--ink)}
+.gallery figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative}
+.gallery img{display:block;width:100%;height:260px;object-fit:cover}
+.gallery figcaption{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000}
+.d-body{padding:20px max(20px,env(safe-area-inset-left)) 8px}
+.d-genre{font-size:13px;color:var(--mute);letter-spacing:.06em;display:flex;gap:8px;align-items:center}
+.d-name{margin:4px 0 2px;font:600 clamp(26px,6vw,34px)/1.25 var(--serif);letter-spacing:.06em}
+.d-official{margin:0;color:var(--mute);font-size:14px}
+.d-rec{margin:18px 0 0;padding:14px 16px;background:#fffdf8;border-left:2px solid var(--gold);white-space:pre-wrap}
+.d-rec h3,.d-sec{margin:0 0 6px;font:600 14px/1.4 var(--serif);color:var(--green);letter-spacing:.12em}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:20px 0}
+.act{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px;border:1px solid var(--green);border-radius:3px;text-decoration:none;font-size:15px;background:transparent;cursor:pointer;text-align:center;line-height:1.3}
+.act.primary{background:var(--green);color:var(--ivory)}
+.act svg{width:18px;height:18px;flex:none}
+.info{margin:0;display:grid;grid-template-columns:6.5em 1fr;border-top:1px solid var(--line)}
+.info dt,.info dd{margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.info dt{color:var(--mute);font-size:13px;padding-top:14px}
+.info dd a{color:var(--green);text-decoration-color:var(--gold);overflow-wrap:anywhere}
+.minimap{height:200px;margin:20px 0 6px;border:1px solid var(--line)}
+.minimap .leaflet-tile-pane{filter:grayscale(1) sepia(.22) brightness(1.03) contrast(.92)}
+.pin{width:18px;height:18px;border-radius:50%;background:var(--gold-2);border:3px solid var(--green)}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.share a,.share button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:transparent;text-decoration:none;font-size:13px;cursor:pointer;display:flex;align-items:center}
+.d-meta{margin:14px 0 0;font-size:12px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--ivory);padding:10px 16px;border-radius:4px;font-size:14px;z-index:3000;transition:.25s;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* wide screens: map left, list right */
+@media (min-width:900px){
+  body.home main{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:calc(100svh - var(--top))}
+  body.home .map-wrap{height:auto;max-height:none;border-right:1px solid var(--line);border-bottom:0}
+  body.home .side{overflow-y:auto}
+  body.home .finder{top:0}
+  .sheet-panel{left:auto;right:0;top:0;bottom:0;width:480px;max-height:none;border-radius:0;border-top:0;border-left:2px solid var(--gold);animation:none}
+}
+@media (prefers-reduced-motion:reduce){.sheet-panel{animation:none}.toast{transition:none}}
+
+/* static shop pages & legal */
+.page{max-width:760px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-left)) 40px}
+.page h1{font:600 30px/1.3 var(--serif);letter-spacing:.08em;margin:8px 0 4px}
+.page h2{font:600 20px/1.4 var(--serif);letter-spacing:.1em;margin:36px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--gold)}
+.page p,.page li{font-size:15px}
+.crumb{font-size:13px;color:var(--mute)}
+.crumb a{color:var(--green)}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>店舗データ編集 ｜ 一押しの店</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.adm{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.adm h1{font:600 24px/1.3 var(--serif);margin:0 0 4px}
+.adm .lead{color:var(--mute);font-size:14px;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bar button,.btn{min-height:44px;padding:0 16px;border:1px solid var(--green);background:transparent;border-radius:3px;cursor:pointer;font-size:15px}
+.btn.primary,.bar .primary{background:var(--green);color:var(--ivory)}
+.btn.danger{border-color:#9b2c2c;color:#9b2c2c}
+.cols{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.slist{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:#fffdf8;max-height:70vh;overflow:auto}
+.slist li{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.slist li.on{background:var(--green);color:var(--ivory)}
+.slist small{opacity:.7;font-size:12px;white-space:nowrap}
+.slist .warn{color:#b0582c}
+.slist li.on .warn{color:var(--gold-2)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:600px){form{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.f.w{grid-column:1/-1}
+.f input,.f select,.f textarea{font:16px/1.5 var(--sans);color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:#fffdf8;min-height:44px}
+.f textarea{min-height:90px;resize:vertical}
+.hint{font-size:12px;color:var(--mute)}
+#amap{height:280px;border:1px solid var(--line);grid-column:1/-1}
+.out{width:100%;min-height:160px;font:12px/1.5 ui-monospace,monospace;margin-top:8px}
+.msg{min-height:1.5em;color:var(--green);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><span class="mark" aria-hidden="true">一</span><span class="brand-name">一押しの店</span></a><span class="area-name">編集</span></header>
+<main class="adm">
+  <h1>店舗データの編集</h1>
+  <p class="lead">ここでの変更はこの端末のブラウザに一時保存されます。最後に「shops.js を書き出す」で保存したファイルを <code>data/shops.js</code> と置き換えて公開すると、地図・一覧・詳細ページに反映されます。</p>
+  <div class="bar">
+    <button type="button" id="add">＋ 店舗を追加</button>
+    <button type="button" class="primary" id="export">shops.js を書き出す</button>
+    <button type="button" id="copy">内容をコピー</button>
+    <button type="button" id="reset">編集内容を破棄して読み直す</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="cols">
+    <ul class="slist" id="slist"></ul>
+    <div>
+      <form id="form" autocomplete="off">
+        <label class="f">ID（英数字・ハイフン。URLになる）<input name="id" required pattern="[a-z0-9\-]+"></label>
+        <label class="f">店名（吹き出しに表示）<input name="name" required></label>
+        <label class="f">正式名称<input name="officialName"></label>
+        <label class="f">料理ジャンル<select name="genre" id="genre"></select></label>
+        <label class="f">ジャンル補足（例：天ぷら・会席）<input name="genreDetail"></label>
+        <label class="f">エリア<select name="area" id="area"></select></label>
+        <label class="f w">所在地（公式情報で確認したもの）<input name="address"></label>
+        <div class="f w"><span>位置（住所から取得するか、地図をタップ／ピンをドラッグ）</span>
+          <div class="bar" style="margin:0"><button type="button" id="geocode">住所から位置を取得（国土地理院）</button></div></div>
+        <label class="f">緯度<input name="lat" inputmode="decimal"></label>
+        <label class="f">経度<input name="lng" inputmode="decimal"></label>
+        <div id="amap"></div>
+        <label class="f">位置の精度<select name="geo"><option value="番地">番地</option><option value="街区">街区</option><option value="手動">手動で指定</option><option value="">未設定</option></select></label>
+        <label class="f">情報確認日<input name="checked" type="date"></label>
+        <label class="f w">営業時間<input name="hours"></label>
+        <label class="f">定休日<input name="holiday"></label>
+        <label class="f">電話番号<input name="tel" inputmode="tel"></label>
+        <label class="f">予算の目安<input name="budget"></label>
+        <label class="f">公式サイトURL<input name="website" type="url"></label>
+        <label class="f">予約ページURL<input name="reserve" type="url"></label>
+        <label class="f w">公式SNS（1行に「名前 URL」）<textarea name="sns" placeholder="Instagram https://www.instagram.com/..."></textarea></label>
+        <label class="f w">おすすめポイント（運営者が記入）<textarea name="recommend" rows="5"></textarea></label>
+        <label class="f w">料理写真（1行に「ファイル | 説明 | クレジット」）<textarea name="photos" placeholder="images/okamu-1.jpg | 前菜の盛り合わせ | 撮影：運営者"></textarea>
+          <span class="hint">写真は images フォルダに置きます。自分で撮影したもの・店舗から許可を得たものだけを使ってください。</span></label>
+        <label class="f w">運営者メモ（サイトには表示されません）<textarea name="memo"></textarea></label>
+        <div class="bar w" style="grid-column:1/-1">
+          <button type="submit" class="btn primary">この店舗を保存</button>
+          <button type="button" class="btn danger" id="del">この店舗を削除</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <textarea class="out" id="out" readonly hidden aria-label="書き出し内容"></textarea>
+</main>
+<script src="data/shops.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+{
+  const KEY = "ichioshi:draft";
+  const orig = JSON.parse(JSON.stringify(window.ICHIOSHI));
+  let data; try { data = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { data = null; }
+  if (!data) data = JSON.parse(JSON.stringify(orig));
+  let cur = data.shops[0] ? data.shops[0].id : null;
+  const $ = (s) => document.querySelector(s), form = $("#form");
+  const msg = (t) => { $("#msg").textContent = t; };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+
+  $("#genre").innerHTML = '<option value="">（未確認）</option>' + Object.entries(data.GENRES).map(([k, g]) => `<option value="${k}">${g.flag} ${g.label}</option>`).join("");
+  $("#area").innerHTML = Object.entries(data.AREAS).map(([k, a]) => `<option value="${k}">${a.name}${a.mainMap ? "（メイン地図）" : ""}</option>`).join("");
+
+  const map = L.map("amap").setView([34.7586, 135.4972], 14);
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", { attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>', maxNativeZoom: 18, maxZoom: 19 }).addTo(map);
+  const pin = L.marker([34.7586, 135.4972], { draggable: true }).addTo(map);
+  const setLL = (lat, lng, geo) => { form.lat.value = (+lat).toFixed(6); form.lng.value = (+lng).toFixed(6); if (geo) form.geo.value = geo; pin.setLatLng([lat, lng]); };
+  map.on("click", (e) => setLL(e.latlng.lat, e.latlng.lng, "手動"));
+  pin.on("dragend", () => { const p = pin.getLatLng(); setLL(p.lat, p.lng, "手動"); });
+
+  function renderList() {
+    $("#slist").innerHTML = data.shops.map((s) => {
+      const g = data.GENRES[s.genre], warn = !s.address || typeof s.lat !== "number" ? '<small class="warn">非公開（位置未確認）</small>' : `<small>${data.AREAS[s.area] ? data.AREAS[s.area].name : ""}</small>`;
+      return `<li data-id="${s.id}" class="${s.id === cur ? "on" : ""}"><span>${g ? g.flag + " " : ""}${s.name.replace(/</g, "&lt;")}</span>${warn}</li>`;
+    }).join("");
+  }
+  function fill(s) {
+    form.reset();
+    ["id","name","officialName","genre","genreDetail","area","address","geo","checked","hours","holiday","tel","budget","website","reserve","recommend","memo"].forEach((k) => { if (form[k]) form[k].value = s[k] == null ? "" : s[k]; });
+    form.lat.value = typeof s.lat === "number" ? s.lat : ""; form.lng.value = typeof s.lng === "number" ? s.lng : "";
+    form.sns.value = (s.sns || []).map((x) => `${x.label} ${x.url}`).join("\n");
+    form.photos.value = (s.photos || []).map((p) => [p.src, p.alt || "", p.credit || ""].join(" | ")).join("\n");
+    if (typeof s.lat === "number") { pin.setLatLng([s.lat, s.lng]); map.setView([s.lat, s.lng], 16); }
+  }
+  function read() {
+    const v = (k) => form[k].value.trim(), num = (k) => (v(k) === "" ? null : Number(v(k)));
+    return {
+      id: v("id"), name: v("name"), officialName: v("officialName"), genre: v("genre"), genreDetail: v("genreDetail"), area: v("area"),
+      address: v("address"), lat: num("lat"), lng: num("lng"), geo: v("geo"), hours: v("hours"), holiday: v("holiday"), tel: v("tel"),
+      budget: v("budget"), website: v("website"),
+      sns: v("sns").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.search(/https?:\/\//); return { label: l.slice(0, i).trim() || "SNS", url: l.slice(i).trim() }; }).filter((x) => /^https?:\/\//.test(x.url)),
+      reserve: v("reserve"), recommend: form.recommend.value.trim(),
+      photos: v("photos").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [src, alt, credit] = l.split("|").map((x) => (x || "").trim()); return { src, alt, credit }; }),
+      checked: v("checked"), memo: v("memo")
+    };
+  }
+  $("#slist").addEventListener("click", (e) => { const li = e.target.closest("li"); if (!li) return; cur = li.dataset.id; renderList(); fill(data.shops.find((s) => s.id === cur)); msg(""); });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const s = read();
+    if (!/^[a-z0-9-]+$/.test(s.id)) return msg("IDは半角の英小文字・数字・ハイフンで入力してください。");
+    if (data.shops.some((x) => x.id === s.id && x.id !== cur)) return msg("同じIDの店舗がすでにあります。");
+    if ((s.lat == null) !== (s.lng == null) || (s.lat != null && (isNaN(s.lat) || isNaN(s.lng)))) return msg("緯度・経度を正しく入力してください。");
+    const i = data.shops.findIndex((x) => x.id === cur);
+    if (i >= 0) data.shops[i] = s; else data.shops.push(s);
+    cur = s.id; save(); renderList(); msg(`「${s.name}」を保存しました（まだ公開されていません。最後に書き出してください）。`);
+  });
+  $("#add").addEventListener("click", () => {
+    let n = 1; while (data.shops.some((x) => x.id === "new-" + n)) n++;
+    const s = { id: "new-" + n, name: "新しい店舗", officialName: "", genre: "", genreDetail: "", area: Object.keys(data.AREAS)[0], address: "", lat: null, lng: null, geo: "", hours: "", holiday: "", tel: "", budget: "", website: "", sns: [], reserve: "", recommend: "", photos: [], checked: new Date().toISOString().slice(0, 10), memo: "" };
+    data.shops.push(s); cur = s.id; save(); renderList(); fill(s); form.name.focus(); msg("新しい店舗を追加しました。入力して保存してください。");
+  });
+  $("#del").addEventListener("click", () => {
+    const s = data.shops.find((x) => x.id === cur); if (!s) return;
+    if (!window.confirm(`「${s.name}」を削除しますか？`)) return;
+    data.shops = data.shops.filter((x) => x.id !== cur); cur = data.shops[0] ? data.shops[0].id : null; save(); renderList(); if (cur) fill(data.shops.find((x) => x.id === cur)); msg("削除しました。");
+  });
+  $("#geocode").addEventListener("click", async () => {
+    const q = form.address.value.trim().replace(/\s.*$/, ""); if (!q) return msg("先に所在地を入力してください。");
+    msg("位置を検索しています…");
+    try {
+      const r = await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q=" + encodeURIComponent(q));
+      const j = await r.json();
+      if (!j.length) return msg("見つかりませんでした。地図をタップして位置を指定してください。");
+      const [lng, lat] = j[0].geometry.coordinates; setLL(lat, lng, /号$/.test(j[0].properties.title) ? "番地" : "街区"); map.setView([lat, lng], 17);
+      msg(`「${j[0].properties.title}」の位置を設定しました。地図で確認してください。`);
+    } catch (e) { msg("取得できませんでした。地図をタップして位置を指定してください。"); }
+  });
+  function text() {
+    return "/* 一押しの店 — 店舗データ（admin.html で " + new Date().toLocaleString("ja-JP") + " に書き出し）\n * 項目の説明は README.md を参照。 */\n\nwindow.ICHIOSHI = " + JSON.stringify(data, null, 2) + ";\n";
+  }
+  $("#export").addEventListener("click", () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text()], { type: "text/javascript" })); a.download = "shops.js"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    msg("shops.js を書き出しました。data/shops.js と置き換えてください。");
+  });
+  $("#copy").addEventListener("click", async () => {
+    const o = $("#out"); o.hidden = false; o.value = text();
+    try { await navigator.clipboard.writeText(o.value); msg("コピーしました。data/shops.js の中身を丸ごと置き換えてください。"); } catch (e) { o.select(); msg("下の欄を全選択してコピーしてください。"); }
+  });
+  $("#reset").addEventListener("click", () => {
+    if (!window.confirm("この端末で保存した編集内容を破棄して、公開中の data/shops.js を読み直しますか？")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {} data = JSON.parse(JSON.stringify(orig)); cur = data.shops[0] && data.shops[0].id; renderList(); fill(data.shops[0]); msg("読み直しました。");
+  });
+  renderList(); if (cur) fill(data.shops.find((s) => s.id === cur));
+}
+</script>
+</body>
+</html>

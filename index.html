@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一押しの店 ｜ 江坂の、本当においしい店だけ</title>
+<meta name="description" content="大阪・吹田市江坂を中心に、本当においしい店だけを厳選して紹介する「一押しの店」。地図から店舗の場所・営業時間・予約先を確認できます。">
+<meta name="theme-color" content="#123128">
+<link rel="canonical" href="/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="一押しの店">
+<meta property="og:title" content="一押しの店 ｜ 江坂の、本当においしい店だけ">
+<meta property="og:description" content="大阪・江坂を中心に、本当においしい店だけを厳選して紹介します。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23123128'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23c2a36b' font-family='serif'%3E一%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cyberjapandata.gsi.go.jp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<!--JSONLD-->
+</head>
+<body class="home">
+
+<header class="top">
+  <a class="brand" href="./" aria-label="一押しの店 トップ">
+    <span class="mark" aria-hidden="true">一</span>
+    <span class="brand-name">一押しの店</span>
+  </a>
+  <span class="area-name">江坂</span>
+</header>
+
+<main>
+  <section class="map-wrap" aria-label="江坂の地図">
+    <div id="map" role="application" aria-label="店舗の地図。吹き出しをタップすると詳細が開きます"></div>
+    <div class="map-ctrl">
+      <button type="button" id="btnLocate" class="mbtn" aria-label="現在地を表示">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7" fill="none"/></svg>
+      </button>
+      <button type="button" id="btnReset" class="mbtn" aria-label="江坂全体を表示">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <div class="side">
+  <section class="finder" aria-label="店舗を探す">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q" type="search" placeholder="店名で探す" autocomplete="off" enterkeyhint="search" aria-label="店名で検索">
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="料理ジャンルで絞り込み"></div>
+  </section>
+
+  <section class="list-sec" aria-labelledby="h-esaka">
+    <h2 id="h-esaka" class="sec-title">江坂</h2>
+    <ul class="cards" id="listMain"></ul>
+  </section>
+
+  <section class="list-sec other" aria-labelledby="h-other">
+    <h2 id="h-other" class="sec-title">その他の一押しの店</h2>
+    <ul class="cards" id="listOther"></ul>
+  </section>
+
+  <p class="empty" id="empty" hidden>該当するお店がありません。</p>
+  <!--NOSCRIPT-->
+  </div>
+</main>
+
+<footer class="foot">
+  <p class="foot-brand">一押しの店</p>
+  <p class="foot-note">当サイトは運営者が個人的に選んだ店舗を紹介するもので、各店舗の公式サイトではありません。営業時間などは変わることがあります。ご来店前に各店舗へご確認ください。</p>
+  <nav class="foot-nav" aria-label="サイト情報">
+    <a href="legal.html#privacy">プライバシーポリシー</a>
+    <a href="legal.html#disclaimer">免責事項</a>
+    <a href="legal.html#contact">お問い合わせ</a>
+  </nav>
+  <p class="foot-map">地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>を色調加工して表示</p>
+</footer>
+
+<!-- 店舗詳細 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <article class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="d-name" tabindex="-1">
+    <button type="button" class="sheet-close" data-close aria-label="閉じる">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div id="detail"></div>
+  </article>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/shops.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

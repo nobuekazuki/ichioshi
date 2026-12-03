@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>プライバシーポリシー・免責事項・お問い合わせ ｜ 一押しの店</title>
+<meta name="description" content="一押しの店のプライバシーポリシー、免責事項、お問い合わせ窓口。">
+<meta name="theme-color" content="#123128">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">一</span><span class="brand-name">一押しの店</span></a>
+</header>
+<main class="page">
+  <p class="crumb"><a href="./">トップ</a> ／ サイトについて</p>
+  <h1>サイトについて</h1>
+  <p>「一押しの店」は、運営者が実際に評価している飲食店だけを紹介する個人運営のサイトです。掲載は運営者の判断によるものです。<!-- 掲載料・広告の有無などの方針はここに追記してください --> 各店舗の公式サイト・公認サイトではありません。</p>
+
+  <h2 id="privacy">プライバシーポリシー</h2>
+  <p><strong>取得する情報</strong><br>
+  当サイトは会員登録やコメント機能を設けておらず、氏名・住所などの個人情報を取得しません。</p>
+  <p><strong>お気に入り</strong><br>
+  お気に入りに保存した店舗は、お使いの端末のブラウザ内（ローカルストレージ）にのみ保存され、運営者には送信されません。ブラウザのデータを消去すると削除されます。</p>
+  <p><strong>現在地</strong><br>
+  現在地ボタンを押し、ブラウザで許可した場合に限り、端末の位置情報を地図表示のためだけに使用します。位置情報は保存・送信しません。</p>
+  <p><strong>外部サービス</strong><br>
+  地図の表示に国土地理院の地図タイル、文字の表示に Google Fonts を利用しています。これらの表示に伴い、各サービスの提供元にIPアドレス等の接続情報が送信されることがあります。アクセス解析ツールを導入した場合は、本ポリシーに名称と目的を追記します。<!-- 例：Cloudflare Web Analytics（Cookieを使用しない解析） --></p>
+  <p><strong>お問い合わせでいただいた情報</strong><br>
+  お問い合わせの際にいただいたメールアドレス等は、返信のためにのみ使用し、法令に基づく場合を除き第三者に提供しません。</p>
+  <p><strong>改定</strong><br>
+  本ポリシーは必要に応じて改定します。改定後の内容は本ページに掲載した時点から効力を生じます。</p>
+
+  <h2 id="disclaimer">免責事項</h2>
+  <ul>
+    <li>掲載している店舗情報（営業時間・定休日・予算など）は、確認日時点で各店舗の公式情報等をもとに運営者が独自に登録したものです。変更されている場合がありますので、ご来店前に各店舗へご確認ください。</li>
+    <li>当サイトの情報を利用したことにより生じた損害について、運営者は責任を負いかねます。</li>
+    <li>店舗の予約・サービス内容に関するお問い合わせは、各店舗へ直接お願いします。</li>
+    <li>外部サイトへのリンク先の内容については、各サイトの運営者が責任を負います。</li>
+    <li>掲載写真は運営者が撮影したもの、または権利者の許諾を得たものです。無断転載はご遠慮ください。</li>
+    <li>地図：国土地理院「地理院タイル」を加工して表示しています。</li>
+  </ul>
+
+  <h2 id="contact">お問い合わせ</h2>
+  <p>掲載内容の誤り・掲載に関するご要望（掲載の取り下げを含む）は、下記までご連絡ください。店舗関係者の方からのご連絡には、内容を確認のうえ速やかに対応します。</p>
+  <p id="contactBox">お問い合わせ先は準備中です。</p>
+</main>
+<footer class="foot">
+  <p class="foot-brand">一押しの店</p>
+  <nav class="foot-nav"><a href="./">トップへ戻る</a></nav>
+</footer>
+<script src="data/shops.js"></script>
+<script>
+(function () {
+  var s = (window.ICHIOSHI || {}).site || {}, box = document.getElementById("contactBox"), html = [];
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  if (s.contactFormUrl && /^https:\/\//.test(s.contactFormUrl)) html.push('<a href="' + esc(s.contactFormUrl) + '" target="_blank" rel="noopener">お問い合わせフォーム</a>');
+  if (s.contactEmail) html.push('メール：<a href="mailto:' + esc(s.contactEmail) + '">' + esc(s.contactEmail) + "</a>");
+  if (html.length) box.innerHTML = html.join("<br>");
+})();
+</script>
+</body>
+</html>
