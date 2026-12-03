@@ -27,7 +27,7 @@
     if (isFav(id)) favs = favs.filter(function (x) { return x !== id; }); else favs.push(id);
     store.set("ichioshi:favs", favs);
     toast(isFav(id) ? "お気に入りに保存しました" : "お気に入りから外しました");
-    renderLists(); buildLabels(); if (current === id) renderDetail(byId[id]);
+    renderLists(); buildAll(); if (current === id) renderDetail(byId[id]);
   }
 
   /* ---------- map ---------- */
@@ -45,24 +45,48 @@
   function fitHome(anim) { map.fitBounds(homeBounds(), { padding: [56, 56], maxZoom: 17, animate: !!anim }); }
   fitHome(false);
 
-  /* ---------- 吹き出し（常時表示・重なり回避） ---------- */
+  /* ---------- 吹き出し（常時表示・重なり回避）: 地図ごとに1つ ---------- */
+  function LabelMap(map, opts) {
   var layer = document.createElement("div"); layer.className = "lbl-layer";
   var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "lbl-lines");
   layer.appendChild(svg); map.getContainer().appendChild(layer);
   L.DomEvent.disableClickPropagation(layer);
 
   var labels = []; // {s, el, w, h}
-  function buildLabels() {
-    labels.forEach(function (l) { l.el.remove(); }); labels = [];
-    if (st) labels.push(makeLabel({ id: "__station", name: st.name, lat: st.lat, lng: st.lng, station: true }));
-    visibleMain().forEach(function (s) { labels.push(makeLabel(s)); });
-    layout();
+  var sig = "";
+  function buildLabels() { sig = ""; layout(); }
+  // 表示する札の一覧。広域地図では近すぎる店をまとめる
+  function items() {
+    var list = opts.shops(), out = [];
+    if (opts.station) out.push({ id: "__station", name: opts.station.name, lat: opts.station.lat, lng: opts.station.lng, station: true });
+    if (!opts.cluster) return out.concat(list);
+    var pts = list.map(function (s) { return { s: s, p: map.latLngToContainerPoint([s.lat, s.lng]) }; }), used = {};
+    pts.forEach(function (a) {
+      if (used[a.s.id]) return;
+      var g = pts.filter(function (b) { return !used[b.s.id] && Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y) < 60; });
+      g.forEach(function (b) { used[b.s.id] = 1; });
+      if (g.length === 1) { out.push(a.s); return; }
+      var mem = g.map(function (b) { return b.s; }), areas = {};
+      mem.forEach(function (m) { areas[m.area] = 1; });
+      var ak = Object.keys(areas), nm = ak.length === 1 && A[ak[0]].mainMap ? A[ak[0]].name + " " + mem.length + "店" : mem.length + "店";
+      out.push({ id: "__c_" + mem.map(function (m) { return m.id; }).join("_"), name: nm, cluster: mem,
+        lat: mem.reduce(function (t, m) { return t + m.lat; }, 0) / mem.length, lng: mem.reduce(function (t, m) { return t + m.lng; }, 0) / mem.length });
+    });
+    return out;
   }
   function makeLabel(s) {
     var el = document.createElement(s.station ? "div" : "button");
-    el.className = "lbl" + (s.station ? " station" : "") + (s.id === current ? " sel" : "");
+    el.className = "lbl" + (s.station ? " station" : "") + (s.cluster ? " cluster" : "") + (s.id === current ? " sel" : "");
     if (s.station) el.textContent = s.name;
-    else {
+    else if (s.cluster) {
+      el.type = "button";
+      el.innerHTML = '<span class="f" aria-hidden="true">' + esc(s.cluster.map(flagOf).filter(Boolean).slice(0, 3).join("")) + "</span><span>" + esc(s.name) + "</span>";
+      el.setAttribute("aria-label", s.name + "。タップで拡大");
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        map.fitBounds(L.latLngBounds(s.cluster.map(function (m) { return [m.lat, m.lng]; })), { padding: [70, 70], maxZoom: 17 });
+      });
+    } else {
       el.type = "button";
       el.innerHTML = (flagOf(s) ? '<span class="f" aria-hidden="true">' + esc(flagOf(s)) + "</span>" : "") + "<span>" + esc(s.name) + "</span>";
       el.setAttribute("aria-label", (genreOf(s) ? genreOf(s) + " " : "") + s.name + " の詳細");
@@ -78,6 +102,8 @@
     var DISTS = [16, 32, 52, 76, 104, 136];
   function anchorOf(p, r) { return { x: clamp(p.x, r.x + 4, r.x + r.w - 4), y: clamp(p.y, r.y, r.y + r.h) }; }
   function layout() {
+    var its = items(), ns = its.map(function (s) { return s.id; }).join(",");
+    if (ns !== sig) { labels.forEach(function (l) { l.el.remove(); }); labels = its.map(makeLabel); sig = ns; }
     if (!labels.length) { svg.innerHTML = ""; return; }
     var size = map.getSize(), pts = [];
     var all = labels; 
@@ -171,6 +197,12 @@
   map.on("zoomstart", function () { layer.classList.add("hide"); });
   map.on("zoomend", function () { layer.classList.remove("hide"); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { buildLabels(); });
+  return { build: buildLabels, layout: layout, each: function (f) { labels.forEach(f); } };
+  }
+  var LM = [];
+  function buildAll() { LM.forEach(function (m) { m.build(); }); }
+  function layoutAll() { LM.forEach(function (m) { m.layout(); }); }
+  function eachLabel(f) { LM.forEach(function (m) { m.each(f); }); }
 
   /* ---------- 絞り込み ---------- */
   var filter = { q: "", genre: "all" };
@@ -196,10 +228,10 @@
   }
   $("chips").addEventListener("click", function (e) {
     var b = e.target.closest(".chip"); if (!b) return;
-    filter.genre = b.getAttribute("data-g"); renderChips(); renderLists(); buildLabels();
+    filter.genre = b.getAttribute("data-g"); renderChips(); renderLists(); buildAll();
   });
   var qt;
-  $("q").addEventListener("input", function (e) { clearTimeout(qt); qt = setTimeout(function () { filter.q = e.target.value.trim(); renderLists(); buildLabels(); }, 120); });
+  $("q").addEventListener("input", function (e) { clearTimeout(qt); qt = setTimeout(function () { filter.q = e.target.value.trim(); renderLists(); buildAll(); }, 120); });
 
   function city(a) { var m = /^(?:東京都|北海道|(?:京都|大阪)府|.{2,3}県)(.+?市(?:.+?区)?|.+?[町村])/.exec(a || ""); return m ? m[1] : ""; }
   function card(s) {
@@ -227,7 +259,7 @@
   document.addEventListener("mouseover", function (e) { var c = e.target.closest && e.target.closest(".card"); if (c) hl(c.getAttribute("data-id"), true); });
   document.addEventListener("mouseout", function (e) { var c = e.target.closest && e.target.closest(".card"); if (c) hl(c.getAttribute("data-id"), false); });
   function hl(id, on) {
-    labels.forEach(function (l) { if (l.s.id === id) l.el.classList.toggle("sel", on || id === current); });
+    eachLabel(function (l) { if (l.s.id === id) l.el.classList.toggle("sel", on || id === current); });
     var c = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (c) c.classList.toggle("hl", on);
   }
 
@@ -240,7 +272,7 @@
       var target = L.latLng(s.lat, s.lng);
       if (!map.getBounds().pad(-0.15).contains(target)) map.panTo(target, { animate: true });
     }
-    labels.forEach(function (l) { l.el.classList.toggle("sel", l.s.id === id); }); layout();
+    eachLabel(function (l) { l.el.classList.toggle("sel", l.s.id === id); }); layoutAll();
     renderDetail(s);
     var sh = $("sheet"); sh.hidden = false; document.body.style.overflow = "hidden";
     sh.querySelector(".sheet-panel").scrollTop = 0; sh.querySelector(".sheet-panel").focus({ preventScroll: true });
@@ -251,7 +283,7 @@
     var sh = $("sheet"); if (sh.hidden) return;
     sh.hidden = true; document.body.style.overflow = "";
     if (mini) { mini.remove(); mini = null; }
-    current = null; labels.forEach(function (l) { l.el.classList.remove("sel"); }); layout();
+    current = null; eachLabel(function (l) { l.el.classList.remove("sel"); }); layoutAll();
     document.title = "ひいきの店 ｜ 江坂で通いたいお店";
     if (!fromHash && location.hash) history.pushState(null, "", location.pathname + location.search);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
@@ -344,6 +376,19 @@
   });
   $("btnReset").addEventListener("click", function () { fitHome(true); });
 
+  /* ---------- 大阪府の地図（掲載店すべて・近い店はまとめて表示） ---------- */
+  var map2 = null;
+  if (document.getElementById("mapWide")) {
+    map2 = L.map("mapWide", { zoomControl: true, attributionControl: true, maxZoom: 19, minZoom: 8, scrollWheelZoom: false, tap: true });
+    map2.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    addBaseMap(map2);
+    var fitWide = function (anim) { map2.fitBounds(L.latLngBounds(shops.map(function (s) { return [s.lat, s.lng]; })), { padding: [48, 48], maxZoom: 14, animate: !!anim }); };
+    fitWide(false);
+    var rw = document.getElementById("btnResetWide"); if (rw) rw.addEventListener("click", function () { fitWide(true); });
+  }
+  LM.push(LabelMap(map, { shops: visibleMain, station: st }));
+  if (map2) LM.push(LabelMap(map2, { shops: function () { return shops.filter(match); }, cluster: true }));
+
   /* ---------- 起動 ---------- */
-  renderChips(); renderLists(); buildLabels(); route();
+  renderChips(); renderLists(); buildAll(); route();
 })();

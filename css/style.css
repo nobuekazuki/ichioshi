@@ -29,7 +29,12 @@ svg{stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-l
 
 /* map */
 .map-wrap{position:relative;height:62svh;min-height:380px;max-height:720px;background:var(--ivory-2);border-bottom:1px solid var(--line)}
-#map{position:absolute;inset:0;background:#efe9dc}
+#map,#mapWide{position:absolute;inset:0;background:#efe9dc}
+.map-wrap{isolation:isolate}
+.map-wrap.wide{height:min(70svh,520px);min-height:360px;border:1px solid var(--line);margin-top:4px}
+body.home .map-wrap.wide{height:min(70svh,520px)}
+.lbl.cluster{background:var(--ivory);color:var(--green);border-color:var(--green)}
+.lbl.cluster:hover{background:var(--gold);color:var(--ink)}
 .leaflet-container{font-family:var(--sans)}
 .leaflet-control-attribution{background:rgba(245,240,228,.88)!important;font-size:11px;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--green)}
